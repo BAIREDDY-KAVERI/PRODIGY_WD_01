@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexus AI — Shape the Future</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #04040a;
+    --surface: #0d0d1a;
+    --card: #10101f;
+    --border: rgba(255,255,255,0.07);
+    --accent: #6c63ff;
+    --accent2: #00d4ff;
+    --accent3: #ff6b6b;
+    --text: #f0f0f8;
+    --muted: #7a7a9a;
+    --nav-h: 72px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* ── Custom cursor ── */
+  #cursor {
+    width: 12px; height: 12px;
+    background: var(--accent2);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%,-50%);
+    transition: transform 0.1s, width 0.3s, height 0.3s, opacity 0.3s;
+    mix-blend-mode: screen;
+  }
+  #cursor-ring {
+    width: 36px; height: 36px;
+    border: 1.5px solid rgba(108,99,255,0.5);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%,-50%);
+    transition: transform 0.18s ease, width 0.3s, height 0.3s, border-color 0.3s;
+  }
+  body:hover #cursor { opacity: 1; }
+
+  /* ── Noise grain overlay ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+    opacity: 0.03;
+    pointer-events: none;
+    z-index: 9000;
+  }
+
+  /* ── Nav ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: var(--nav-h);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 5vw;
+    z-index: 100;
+    transition: background 0.4s, backdrop-filter 0.4s, border-color 0.4s;
+    border-bottom: 1px solid transparent;
+  }
+  nav.scrolled {
+    background: rgba(4,4,10,0.85);
+    backdrop-filter: blur(20px);
+    border-color: var(--border);
+  }
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.4rem;
+    letter-spacing: -0.03em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    color: var(--text);
+  }
+  .logo-dot {
+    width: 10px; height: 10px;
+    background: var(--accent2);
+    border-radius: 50%;
+    box-shadow: 0 0 12px var(--accent2);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.6;transform:scale(1.3)} }
+
+  .nav-links {
+    display: flex;
+    gap: 2.4rem;
+    list-style: none;
+  }
+  .nav-links a {
+    text-decoration: none;
+    color: var(--muted);
+    font-size: 0.88rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--text); }
+
+  .nav-cta {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 10px 22px;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 500;
+    cursor: none;
+    transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+  }
+  .nav-cta:hover { background: #7d75ff; transform: translateY(-1px); box-shadow: 0 8px 24px rgba(108,99,255,0.4); }
+
+  .hamburger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    cursor: none;
+    padding: 4px;
+  }
+  .hamburger span { display: block; width: 24px; height: 2px; background: var(--text); border-radius: 2px; transition: 0.3s; }
+  .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .hamburger.open span:nth-child(2) { opacity: 0; }
+  .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  .mobile-menu {
+    display: none;
+    position: fixed;
+    top: var(--nav-h);
+    left: 0; right: 0;
+    background: rgba(4,4,10,0.97);
+    backdrop-filter: blur(20px);
+    padding: 2rem 5vw;
+    flex-direction: column;
+    gap: 1.5rem;
+    z-index: 99;
+    border-bottom: 1px solid var(--border);
+  }
+  .mobile-menu.open { display: flex; }
+  .mobile-menu a { color: var(--text); text-decoration: none; font-size: 1.1rem; font-weight: 500; }
+
+  /* ── Hero ── */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: calc(var(--nav-h) + 4rem) 5vw 6rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Animated orbs */
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+    animation: float 8s ease-in-out infinite;
+  }
+  .orb-1 { width: 600px; height: 600px; background: rgba(108,99,255,0.18); top: -100px; left: -200px; animation-delay: 0s; }
+  .orb-2 { width: 500px; height: 500px; background: rgba(0,212,255,0.12); top: 10%; right: -150px; animation-delay: -3s; }
+  .orb-3 { width: 400px; height: 400px; background: rgba(255,107,107,0.1); bottom: 0; left: 30%; animation-delay: -5s; }
+  @keyframes float { 0%,100%{transform:translateY(0) scale(1)} 50%{transform:translateY(-30px) scale(1.05)} }
+
+  /* Grid lines */
+  #hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 50%, black 40%, transparent 100%);
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(108,99,255,0.12);
+    border: 1px solid rgba(108,99,255,0.3);
+    color: #a89fff;
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 7px 16px;
+    border-radius: 100px;
+    margin-bottom: 2rem;
+    position: relative;
+    z-index: 1;
+    animation: fadeUp 0.8s ease both;
+  }
+  .badge-dot { width: 6px; height: 6px; background: var(--accent2); border-radius: 50%; box-shadow: 0 0 8px var(--accent2); animation: pulse 1.5s ease-in-out infinite; }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(2.8rem, 7vw, 6.5rem);
+    line-height: 1.0;
+    letter-spacing: -0.03em;
+    position: relative;
+    z-index: 1;
+    animation: fadeUp 0.8s 0.1s ease both;
+  }
+  h1 .line { display: block; }
+  h1 .gradient-text {
+    background: linear-gradient(135deg, var(--accent2) 0%, var(--accent) 50%, #c084fc 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    max-width: 560px;
+    color: var(--muted);
+    font-size: 1.05rem;
+    line-height: 1.7;
+    margin: 1.8rem auto 2.4rem;
+    position: relative;
+    z-index: 1;
+    animation: fadeUp 0.8s 0.2s ease both;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 1;
+    animation: fadeUp 0.8s 0.3s ease both;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #7d75ff);
+    color: #fff;
+    border: none;
+    padding: 14px 32px;
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: none;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 24px rgba(108,99,255,0.35);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 36px rgba(108,99,255,0.5); }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 14px 32px;
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: none;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: border-color 0.2s, background 0.2s, transform 0.2s;
+  }
+  .btn-ghost:hover { border-color: rgba(255,255,255,0.25); background: rgba(255,255,255,0.04); transform: translateY(-2px); }
+
+  .hero-stats {
+    display: flex;
+    gap: 3rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 5rem;
+    position: relative;
+    z-index: 1;
+    animation: fadeUp 0.8s 0.4s ease both;
+  }
+  .stat { text-align: center; }
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 2.2rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    background: linear-gradient(135deg, #fff 60%, var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .stat-label { color: var(--muted); font-size: 0.82rem; margin-top: 4px; letter-spacing: 0.04em; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(28px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Scroll indicator */
+  .scroll-indicator {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    z-index: 1;
+    animation: fadeUp 1s 0.8s ease both;
+  }
+  .scroll-line {
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, var(--muted), transparent);
+    animation: scrollAnim 1.8s ease-in-out infinite;
+  }
+  @keyframes scrollAnim { 0%{transform:scaleY(0);transform-origin:top} 50%{transform:scaleY(1);transform-origin:top} 51%{transform:scaleY(1);transform-origin:bottom} 100%{transform:scaleY(0);transform-origin:bottom} }
+
+  /* ── Logos strip ── */
+  .logos-section {
+    padding: 3rem 5vw;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .logos-label {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 2rem;
+  }
+  .logos-track {
+    display: flex;
+    gap: 4rem;
+    animation: marquee 20s linear infinite;
+    width: max-content;
+  }
+  .logos-wrap { display: flex; overflow: hidden; }
+  .logo-item {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: rgba(255,255,255,0.18);
+    white-space: nowrap;
+    letter-spacing: -0.02em;
+    transition: color 0.3s;
+  }
+  .logo-item:hover { color: rgba(255,255,255,0.5); }
+  @keyframes marquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+  /* ── Section base ── */
+  section { padding: 7rem 5vw; }
+  .section-tag {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent2);
+    margin-bottom: 1rem;
+  }
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    max-width: 620px;
+  }
+  .section-sub {
+    color: var(--muted);
+    font-size: 1rem;
+    line-height: 1.7;
+    max-width: 520px;
+    margin-top: 1rem;
+  }
+
+  /* ── Features ── */
+  #features { background: var(--surface); }
+  .features-header { text-align: center; margin-bottom: 4rem; }
+  .features-header .section-title, .features-header .section-sub { max-width: 100%; }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .feature-card {
+    background: var(--card);
+    padding: 2.5rem;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.3s;
+  }
+  .feature-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(108,99,255,0.08) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .feature-card:hover::before { opacity: 1; }
+  .feature-card:hover { background: #12122a; }
+
+  .feature-icon {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    margin-bottom: 1.4rem;
+  }
+  .fi-1 { background: rgba(108,99,255,0.15); }
+  .fi-2 { background: rgba(0,212,255,0.12); }
+  .fi-3 { background: rgba(255,107,107,0.12); }
+  .fi-4 { background: rgba(192,132,252,0.12); }
+  .fi-5 { background: rgba(52,211,153,0.12); }
+  .fi-6 { background: rgba(251,191,36,0.12); }
+
+  .feature-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 0.6rem;
+    letter-spacing: -0.02em;
+  }
+  .feature-desc { color: var(--muted); font-size: 0.9rem; line-height: 1.65; }
+
+  /* ── How it works ── */
+  #how {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6rem;
+    align-items: center;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .how-steps { display: flex; flex-direction: column; gap: 2rem; }
+  .step {
+    display: flex;
+    gap: 1.4rem;
+    align-items: flex-start;
+    opacity: 0;
+    transform: translateX(-20px);
+    transition: opacity 0.5s, transform 0.5s;
+  }
+  .step.visible { opacity: 1; transform: none; }
+  .step-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: var(--accent);
+    background: rgba(108,99,255,0.12);
+    border: 1px solid rgba(108,99,255,0.25);
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .step-content h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+    letter-spacing: -0.01em;
+  }
+  .step-content p { color: var(--muted); font-size: 0.88rem; line-height: 1.6; }
+
+  .how-visual {
+    position: relative;
+    opacity: 0;
+    transform: translateX(20px);
+    transition: opacity 0.6s 0.2s, transform 0.6s 0.2s;
+  }
+  .how-visual.visible { opacity: 1; transform: none; }
+
+  .mockup-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .mockup-card::before {
+    content: '';
+    position: absolute;
+    top: -40%;
+    left: -40%;
+    width: 180%;
+    height: 180%;
+    background: conic-gradient(from 0deg, transparent 60%, rgba(108,99,255,0.06) 80%, transparent 100%);
+    animation: spin 8s linear infinite;
+  }
+  @keyframes spin { to{transform:rotate(360deg)} }
+
+  .mockup-top {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 1.5rem;
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot-r { background: #ff5f57; }
+  .dot-y { background: #febc2e; }
+  .dot-g { background: #28c840; }
+
+  .chat-bubble {
+    background: rgba(108,99,255,0.12);
+    border: 1px solid rgba(108,99,255,0.2);
+    border-radius: 12px 12px 12px 4px;
+    padding: 0.8rem 1rem;
+    font-size: 0.82rem;
+    color: #c4bfff;
+    margin-bottom: 0.8rem;
+    max-width: 85%;
+    line-height: 1.5;
+    position: relative;
+    z-index: 1;
+  }
+  .chat-bubble.user {
+    background: rgba(0,212,255,0.1);
+    border-color: rgba(0,212,255,0.2);
+    color: #a0f0ff;
+    border-radius: 12px 12px 4px 12px;
+    margin-left: auto;
+  }
+  .typing-dots {
+    display: inline-flex;
+    gap: 4px;
+    padding: 0.6rem 1rem;
+    background: rgba(108,99,255,0.1);
+    border-radius: 12px;
+    width: fit-content;
+    position: relative;
+    z-index: 1;
+  }
+  .typing-dots span {
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: blink 1.2s ease-in-out infinite;
+  }
+  .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes blink { 0%,80%,100%{opacity:0.3;transform:scale(0.8)} 40%{opacity:1;transform:scale(1)} }
+
+  /* ── Pricing ── */
+  #pricing { background: var(--surface); }
+  .pricing-header { text-align: center; margin-bottom: 3.5rem; }
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+  .price-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2.5rem;
+    position: relative;
+    transition: transform 0.3s, box-shadow 0.3s;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.5s, transform 0.5s, box-shadow 0.3s;
+  }
+  .price-card.visible { opacity: 1; transform: translateY(0); }
+  .price-card:hover { box-shadow: 0 20px 60px rgba(0,0,0,0.3); transform: translateY(-4px) !important; }
+  .price-card.popular {
+    border-color: var(--accent);
+    background: linear-gradient(160deg, rgba(108,99,255,0.1), var(--card));
+  }
+  .popular-badge {
+    position: absolute;
+    top: -13px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 100px;
+  }
+  .plan-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+    margin-bottom: 1.2rem;
+  }
+  .plan-price {
+    font-family: 'Syne', sans-serif;
+    font-size: 3rem;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    margin-bottom: 0.3rem;
+  }
+  .plan-price sup { font-size: 1.3rem; vertical-align: super; }
+  .plan-period { color: var(--muted); font-size: 0.85rem; margin-bottom: 2rem; }
+  .plan-divider { height: 1px; background: var(--border); margin-bottom: 1.8rem; }
+  .plan-features { list-style: none; display: flex; flex-direction: column; gap: 0.9rem; margin-bottom: 2rem; }
+  .plan-features li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+  .plan-features li::before {
+    content: '✓';
+    width: 18px; height: 18px;
+    background: rgba(52,211,153,0.15);
+    color: #34d399;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    flex-shrink: 0;
+  }
+  .plan-features li.dim { opacity: 0.4; }
+  .plan-features li.dim::before { background: rgba(255,255,255,0.05); color: var(--muted); }
+
+  .btn-plan {
+    width: 100%;
+    padding: 13px;
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: none;
+    transition: 0.2s;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text);
+  }
+  .btn-plan:hover { background: rgba(255,255,255,0.05); }
+  .btn-plan.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    box-shadow: 0 4px 20px rgba(108,99,255,0.3);
+  }
+  .btn-plan.primary:hover { background: #7d75ff; box-shadow: 0 8px 32px rgba(108,99,255,0.5); }
+
+  /* ── Testimonials ── */
+  #testimonials { overflow: hidden; }
+  .testimonials-header { text-align: center; margin-bottom: 3.5rem; }
+  .testimonials-track-wrap { overflow: hidden; }
+  .testimonials-track {
+    display: flex;
+    gap: 1.5rem;
+    animation: tmarquee 30s linear infinite;
+    width: max-content;
+  }
+  .testimonials-track:hover { animation-play-state: paused; }
+  @keyframes tmarquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+  .testimonial-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.8rem;
+    width: 300px;
+    flex-shrink: 0;
+    transition: border-color 0.3s;
+  }
+  .testimonial-card:hover { border-color: rgba(108,99,255,0.4); }
+  .t-stars { color: #fbbf24; font-size: 0.8rem; margin-bottom: 1rem; letter-spacing: 2px; }
+  .t-text {
+    font-size: 0.88rem;
+    color: var(--muted);
+    line-height: 1.65;
+    margin-bottom: 1.4rem;
+    font-style: italic;
+  }
+  .t-author { display: flex; align-items: center; gap: 10px; }
+  .t-avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    font-family: 'Syne', sans-serif;
+    flex-shrink: 0;
+  }
+  .t-name { font-size: 0.85rem; font-weight: 500; }
+  .t-role { font-size: 0.75rem; color: var(--muted); }
+
+  /* ── CTA ── */
+  #cta {
+    text-align: center;
+    background: var(--surface);
+    position: relative;
+    overflow: hidden;
+  }
+  #cta .orb {
+    width: 700px; height: 700px;
+    background: rgba(108,99,255,0.1);
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    filter: blur(100px);
+    animation: none;
+  }
+  #cta .section-title { max-width: 100%; font-size: clamp(2.4rem, 5vw, 4rem); }
+  .cta-sub { color: var(--muted); font-size: 1rem; margin: 1.2rem 0 2.5rem; }
+  .cta-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; position: relative; z-index: 1; }
+  .cta-content { position: relative; z-index: 1; }
+
+  /* ── Footer ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 4rem 5vw 2.5rem;
+    display: grid;
+    grid-template-columns: 1.5fr repeat(3, 1fr);
+    gap: 3rem;
+  }
+  .footer-brand p { color: var(--muted); font-size: 0.85rem; line-height: 1.6; margin-top: 1rem; max-width: 240px; }
+  .footer-col h4 {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1.2rem;
+  }
+  .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 0.7rem; }
+  .footer-col ul li a { color: rgba(255,255,255,0.55); text-decoration: none; font-size: 0.88rem; transition: color 0.2s; }
+  .footer-col ul li a:hover { color: var(--text); }
+  .footer-bottom {
+    border-top: 1px solid var(--border);
+    padding: 1.5rem 5vw;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--muted);
+    font-size: 0.8rem;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  /* ── Reveal on scroll ── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .reveal.visible { opacity: 1; transform: none; }
+
+  /* ── Responsive ── */
+  @media (max-width: 768px) {
+    .nav-links, .nav-cta { display: none; }
+    .hamburger { display: flex; }
+
+    #how {
+      grid-template-columns: 1fr;
+      gap: 3rem;
+      padding: 4rem 5vw;
+    }
+    footer { grid-template-columns: 1fr 1fr; gap: 2rem; }
+    .footer-brand { grid-column: 1 / -1; }
+    .hero-stats { gap: 1.8rem; }
+  }
+  @media (max-width: 480px) {
+    footer { grid-template-columns: 1fr; }
+    .pricing-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Custom cursor -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- Nav -->
+<nav id="navbar">
+  <a href="#" class="nav-logo"><div class="logo-dot"></div>Nexus AI</a>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#how">How it works</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#testimonials">Testimonials</a></li>
+  </ul>
+  <button class="nav-cta" onclick="document.getElementById('cta').scrollIntoView({behavior:'smooth'})">Get Early Access</button>
+  <div class="hamburger" id="hamburger">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#features" onclick="closeMobile()">Features</a>
+  <a href="#how" onclick="closeMobile()">How it works</a>
+  <a href="#pricing" onclick="closeMobile()">Pricing</a>
+  <a href="#testimonials" onclick="closeMobile()">Testimonials</a>
+  <button class="btn-primary" style="justify-content:center" onclick="closeMobile()">Get Early Access →</button>
+</div>
+
+<!-- Hero -->
+<section id="hero">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <div class="hero-badge"><div class="badge-dot"></div>Now in Public Beta — Join 50,000+ teams</div>
+
+  <h1>
+    <span class="line">Intelligence that</span>
+    <span class="line gradient-text">scales with you</span>
+  </h1>
+
+  <p class="hero-sub">Nexus AI is the platform that transforms how teams think, build, and grow — powered by cutting-edge models and built for real workflows.</p>
+
+  <div class="hero-actions">
+    <a href="#cta" class="btn-primary">Start for free →</a>
+    <a href="#how" class="btn-ghost">▶ See how it works</a>
+  </div>
+
+  <div class="hero-stats">
+    <div class="stat">
+      <div class="stat-num" data-target="50000">0</div>
+      <div class="stat-label">Active teams</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" data-target="99" data-suffix="%">0%</div>
+      <div class="stat-label">Uptime SLA</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" data-target="10" data-suffix="x">0x</div>
+      <div class="stat-label">Faster workflows</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" data-target="128">0</div>
+      <div class="stat-label">Integrations</div>
+    </div>
+  </div>
+
+  <div class="scroll-indicator">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- Logos -->
+<div class="logos-section">
+  <div class="logos-label">Trusted by teams at</div>
+  <div class="logos-wrap">
+    <div class="logos-track" id="logos-track">
+      <div class="logo-item">Stripe</div>
+      <div class="logo-item">Notion</div>
+      <div class="logo-item">Vercel</div>
+      <div class="logo-item">Linear</div>
+      <div class="logo-item">Figma</div>
+      <div class="logo-item">Shopify</div>
+      <div class="logo-item">Airbnb</div>
+      <div class="logo-item">Dropbox</div>
+      <div class="logo-item">Stripe</div>
+      <div class="logo-item">Notion</div>
+      <div class="logo-item">Vercel</div>
+      <div class="logo-item">Linear</div>
+      <div class="logo-item">Figma</div>
+      <div class="logo-item">Shopify</div>
+      <div class="logo-item">Airbnb</div>
+      <div class="logo-item">Dropbox</div>
+    </div>
+  </div>
+</div>
+
+<!-- Features -->
+<section id="features">
+  <div class="features-header reveal">
+    <div class="section-tag">Core capabilities</div>
+    <div class="section-title">Everything your team needs, built in</div>
+    <p class="section-sub" style="margin:1rem auto 0">From drafting to deployment, Nexus handles the full stack of intelligent work — so you focus on what matters.</p>
+  </div>
+  <div class="features-grid reveal">
+    <div class="feature-card" data-glow>
+      <div class="feature-icon fi-1">🧠</div>
+      <div class="feature-title">Adaptive Intelligence</div>
+      <p class="feature-desc">Models that learn your team's context, tone, and domain — getting smarter with every interaction without retraining.</p>
+    </div>
+    <div class="feature-card" data-glow>
+      <div class="feature-icon fi-2">⚡</div>
+      <div class="feature-title">Real-time Collaboration</div>
+      <p class="feature-desc">Co-pilot with AI in shared workspaces. Comments, edits, and suggestions stream live across your entire team.</p>
+    </div>
+    <div class="feature-card" data-glow>
+      <div class="feature-icon fi-3">🔗</div>
+      <div class="feature-title">Seamless Integrations</div>
+      <p class="feature-desc">Connect to 128+ tools including Slack, Notion, GitHub, Figma, and your custom APIs with one-click setup.</p>
+    </div>
+    <div class="feature-card" data-glow>
+      <div class="feature-icon fi-4">🛡️</div>
+      <div class="feature-title">Enterprise-grade Security</div>
+      <p class="feature-desc">SOC 2 Type II, GDPR-compliant, end-to-end encryption, and data residency options across 12 regions worldwide.</p>
+    </div>
+    <div class="feature-card" data-glow>
+      <div class="feature-icon fi-5">📊</div>
+      <div class="feature-title">Insight Analytics</div>
+      <p class="feature-desc">Deep dashboards showing AI usage, productivity trends, and ROI metrics across teams and time — all in one view.</p>
+    </div>
+    <div class="feature-card" data-glow>
+      <div class="feature-icon fi-6">🔧</div>
+      <div class="feature-title">Custom Workflows</div>
+      <p class="feature-desc">Drag-and-drop automation builder to create complex multi-step AI pipelines without writing a single line of code.</p>
+    </div>
+  </div>
+</section>
+
+<!-- How it works -->
+<section style="padding:7rem 5vw; background:var(--bg);">
+  <div id="how">
+    <div>
+      <div class="section-tag reveal">How it works</div>
+      <div class="section-title reveal">Three steps to a smarter team</div>
+      <p class="section-sub reveal">Getting started with Nexus takes minutes. Meaningful results start showing up on day one.</p>
+      <div class="how-steps" style="margin-top:2.5rem;">
+        <div class="step">
+          <div class="step-num">01</div>
+          <div class="step-content">
+            <h3>Connect your tools</h3>
+            <p>Link your existing stack in a few clicks. Nexus reads your data, docs, and history to build instant context.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">02</div>
+          <div class="step-content">
+            <h3>Define your workflows</h3>
+            <p>Use our visual builder or plain language to describe what you need. Nexus turns intent into intelligent automation.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">03</div>
+          <div class="step-content">
+            <h3>Watch your team fly</h3>
+            <p>Real-time suggestions, automated drafts, and proactive insights — delivered right where your team already works.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="how-visual">
+      <div class="mockup-card">
+        <div class="mockup-top">
+          <div class="dot dot-r"></div>
+          <div class="dot dot-y"></div>
+          <div class="dot dot-g"></div>
+        </div>
+        <div class="chat-bubble">Summarize last quarter's performance and highlight risks for the board deck.</div>
+        <div class="chat-bubble user">Sure — pulling data from Notion, Stripe, and Linear now...</div>
+        <div class="chat-bubble">
+          <strong style="color:#c4bfff;">Q3 Summary:</strong><br>
+          Revenue grew 34% YoY. Top risk: churn in SMB segment (+12%). Suggested mitigation included below ↓
+        </div>
+        <div class="typing-dots"><span></span><span></span><span></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Pricing -->
+<section id="pricing">
+  <div class="pricing-header reveal">
+    <div class="section-tag">Pricing</div>
+    <div class="section-title">Simple, transparent pricing</div>
+    <p class="section-sub" style="margin:1rem auto 0">No hidden fees. Scale as you grow. Cancel anytime.</p>
+  </div>
+  <div class="pricing-grid">
+    <div class="price-card">
+      <div class="plan-name">Starter</div>
+      <div class="plan-price"><sup>$</sup>0</div>
+      <div class="plan-period">Free forever</div>
+      <div class="plan-divider"></div>
+      <ul class="plan-features">
+        <li>3 team members</li>
+        <li>100k tokens/month</li>
+        <li>10 integrations</li>
+        <li>Community support</li>
+        <li class="dim">Custom models</li>
+        <li class="dim">Advanced analytics</li>
+      </ul>
+      <button class="btn-plan">Get started free</button>
+    </div>
+    <div class="price-card popular">
+      <div class="popular-badge">Most popular</div>
+      <div class="plan-name">Pro</div>
+      <div class="plan-price"><sup>$</sup>49</div>
+      <div class="plan-period">per seat / month</div>
+      <div class="plan-divider"></div>
+      <ul class="plan-features">
+        <li>Unlimited members</li>
+        <li>5M tokens/month</li>
+        <li>All 128 integrations</li>
+        <li>Priority support</li>
+        <li>Custom fine-tuning</li>
+        <li class="dim">Dedicated infra</li>
+      </ul>
+      <button class="btn-plan primary">Start 14-day trial</button>
+    </div>
+    <div class="price-card">
+      <div class="plan-name">Enterprise</div>
+      <div class="plan-price" style="font-size:2rem;letter-spacing:-0.02em;line-height:1.2;">Custom</div>
+      <div class="plan-period">Volume pricing</div>
+      <div class="plan-divider"></div>
+      <ul class="plan-features">
+        <li>Unlimited everything</li>
+        <li>Dedicated infrastructure</li>
+        <li>SLA guarantee</li>
+        <li>24/7 enterprise support</li>
+        <li>Custom models & RAG</li>
+        <li>SSO & audit logs</li>
+      </ul>
+      <button class="btn-plan">Talk to sales</button>
+    </div>
+  </div>
+</section>
+
+<!-- Testimonials -->
+<section id="testimonials">
+  <div class="testimonials-header reveal">
+    <div class="section-tag">Testimonials</div>
+    <div class="section-title">Loved by teams worldwide</div>
+  </div>
+  <div class="testimonials-track-wrap">
+    <div class="testimonials-track" id="t-track">
+      <!-- Rendered by JS -->
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <div class="orb"></div>
+  <div class="cta-content reveal">
+    <div class="section-tag">Get started</div>
+    <div class="section-title">Ready to build the future?</div>
+    <p class="cta-sub">Join 50,000+ forward-thinking teams already using Nexus AI.</p>
+    <div class="cta-actions">
+      <a href="#" class="btn-primary">Start for free — no card needed →</a>
+      <a href="#" class="btn-ghost">Book a demo</a>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-brand">
+    <a href="#" class="nav-logo" style="text-decoration:none;"><div class="logo-dot"></div>Nexus AI</a>
+    <p>Building the intelligent infrastructure for the teams of tomorrow.</p>
+  </div>
+  <div class="footer-col">
+    <h4>Product</h4>
+    <ul>
+      <li><a href="#">Features</a></li>
+      <li><a href="#">Pricing</a></li>
+      <li><a href="#">Changelog</a></li>
+      <li><a href="#">Roadmap</a></li>
+    </ul>
+  </div>
+  <div class="footer-col">
+    <h4>Company</h4>
+    <ul>
+      <li><a href="#">About</a></li>
+      <li><a href="#">Blog</a></li>
+      <li><a href="#">Careers</a></li>
+      <li><a href="#">Press</a></li>
+    </ul>
+  </div>
+  <div class="footer-col">
+    <h4>Legal</h4>
+    <ul>
+      <li><a href="#">Privacy</a></li>
+      <li><a href="#">Terms</a></li>
+      <li><a href="#">Security</a></li>
+      <li><a href="#">Cookies</a></li>
+    </ul>
+  </div>
+</footer>
+<div class="footer-bottom">
+  <span>© 2025 Nexus AI, Inc. All rights reserved.</span>
+  <span style="display:flex;gap:1.5rem;">
+    <a href="#" style="color:var(--muted);text-decoration:none;transition:color 0.2s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='var(--muted)'">Twitter</a>
+    <a href="#" style="color:var(--muted);text-decoration:none;transition:color 0.2s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='var(--muted)'">LinkedIn</a>
+    <a href="#" style="color:var(--muted);text-decoration:none;transition:color 0.2s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='var(--muted)'">GitHub</a>
+  </span>
+</div>
+
+<script>
+/* ── Cursor ── */
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cursor.style.left = mx+'px'; cursor.style.top = my+'px'; });
+(function animRing() {
+  rx += (mx - rx) * 0.15;
+  ry += (my - ry) * 0.15;
+  ring.style.left = rx+'px';
+  ring.style.top = ry+'px';
+  requestAnimationFrame(animRing);
+})();
+document.querySelectorAll('a, button, [data-glow]').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursor.style.width = '18px'; cursor.style.height = '18px';
+    ring.style.width = '52px'; ring.style.height = '52px'; ring.style.borderColor = 'rgba(108,99,255,0.8)';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursor.style.width = '12px'; cursor.style.height = '12px';
+    ring.style.width = '36px'; ring.style.height = '36px'; ring.style.borderColor = 'rgba(108,99,255,0.5)';
+  });
+});
+
+/* ── Nav scroll ── */
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  navbar.classList.toggle('scrolled', window.scrollY > 40);
+});
+
+/* ── Mobile menu ── */
+const hamburger = document.getElementById('hamburger');
+const mobileMenu = document.getElementById('mobileMenu');
+hamburger.addEventListener('click', () => {
+  hamburger.classList.toggle('open');
+  mobileMenu.classList.toggle('open');
+});
+function closeMobile() {
+  hamburger.classList.remove('open');
+  mobileMenu.classList.remove('open');
+}
+
+/* ── Glow on feature cards ── */
+document.querySelectorAll('[data-glow]').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const rect = card.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width * 100).toFixed(1);
+    const y = ((e.clientY - rect.top) / rect.height * 100).toFixed(1);
+    card.style.setProperty('--mx', x+'%');
+    card.style.setProperty('--my', y+'%');
+  });
+});
+
+/* ── Intersection observer ── */
+const observer = new IntersectionObserver(entries => {
+  entries.forEach((entry, i) => {
+    if (entry.isIntersecting) {
+      setTimeout(() => entry.target.classList.add('visible'), 80);
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.12 });
+
+document.querySelectorAll('.reveal, .step, .how-visual, .price-card').forEach(el => observer.observe(el));
+
+/* ── Steps stagger ── */
+document.querySelectorAll('.step').forEach((step, i) => {
+  step.style.transitionDelay = (i * 0.12) + 's';
+});
+document.querySelectorAll('.price-card').forEach((card, i) => {
+  card.style.transitionDelay = (i * 0.1) + 's';
+});
+
+/* ── Counter animation ── */
+function animateCounter(el, target, suffix = '') {
+  let start = 0;
+  const dur = 1800;
+  const step = timestamp => {
+    if (!start) start = timestamp;
+    const progress = Math.min((timestamp - start) / dur, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    const val = Math.floor(eased * target);
+    el.textContent = val.toLocaleString() + suffix;
+    if (progress < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+const counterObserver = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      document.querySelectorAll('[data-target]').forEach(el => {
+        animateCounter(el, +el.dataset.target, el.dataset.suffix || '');
+      });
+      counterObserver.disconnect();
+    }
+  });
+}, { threshold: 0.5 });
+const heroStats = document.querySelector('.hero-stats');
+if (heroStats) counterObserver.observe(heroStats);
+
+/* ── Testimonials ── */
+const testimonials = [
+  { stars: 5, text: "Nexus cut our content production time by 70%. I didn't think that was possible.", name: "Sarah Kim", role: "Head of Content, Vercel", color: "#6c63ff", init: "SK" },
+  { stars: 5, text: "We replaced 3 tools with Nexus. The workflow automation alone paid for itself in week 1.", name: "James Okafor", role: "CTO, Bolt.new", color: "#00d4ff", init: "JO" },
+  { stars: 5, text: "Finally, AI that actually understands our industry language. Context-awareness is unreal.", name: "Maria Rossi", role: "VP Product, Linear", color: "#ff6b6b", init: "MR" },
+  { stars: 5, text: "Security was our biggest concern. Nexus's enterprise offering checked every box.", name: "David Chen", role: "CISO, Stripe", color: "#34d399", init: "DC" },
+  { stars: 5, text: "The API is a dream to work with. We built a custom integration in half a day.", name: "Aiko Tanaka", role: "Lead Engineer, Figma", color: "#c084fc", init: "AT" },
+  { stars: 5, text: "Best ROI of any tool we've adopted in the last 3 years. Not even close.", name: "Lucas Mendes", role: "COO, Notion", color: "#fbbf24", init: "LM" },
+];
+
+function buildTestimonials() {
+  const track = document.getElementById('t-track');
+  const all = [...testimonials, ...testimonials]; // double for seamless loop
+  track.innerHTML = all.map(t => `
+    <div class="testimonial-card">
+      <div class="t-stars">${'★'.repeat(t.stars)}</div>
+      <p class="t-text">"${t.text}"</p>
+      <div class="t-author">
+        <div class="t-avatar" style="background:${t.color}22;color:${t.color}">${t.init}</div>
+        <div><div class="t-name">${t.name}</div><div class="t-role">${t.role}</div></div>
+      </div>
+    </div>
+  `).join('');
+}
+buildTestimonials();
+</script>
+</body>
+</html>
